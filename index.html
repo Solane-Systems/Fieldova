@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="pageTitle">Fieldova Systems</title>
+  <link rel="icon" type="image/png" href="assets/fieldova-mark.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -36,6 +37,7 @@
     .auth-hero > * { position: relative; z-index: 1; }
     .auth-hero-logo { display:flex; align-items:center; gap:11px; }
     .auth-hero-logo .mark { width: 38px; height: 38px; border-radius: 10px; background:#fff; display:flex; align-items:center; justify-content:center; color: var(--slate-900); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:18px; flex-shrink:0; }
+    .mark img { width: 72%; height: 72%; object-fit: contain; display: block; }
     .auth-hero-logo .word { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:19px; letter-spacing:0.2px; }
     .auth-hero-logo .tagline { font-size:10px; letter-spacing:1.6px; text-transform:uppercase; color: rgba(255,255,255,0.55); font-weight:700; margin-top:2px; }
     .auth-hero-mid h2 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 32px; line-height:1.25; font-weight: 800; max-width: 420px; margin-bottom: 14px; }
@@ -56,7 +58,7 @@
     .auth-wrap-simple { min-height: 100vh; display:flex; align-items:center; justify-content:center; padding:20px; background: linear-gradient(165deg, var(--slate-700), var(--slate-900)); }
     .auth-wrap-simple .auth-card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-lg); padding: 36px 32px; max-width: 380px; }
     .auth-wrap-simple .auth-logo { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
-    .auth-wrap-simple .auth-logo .mark { width:34px; height:34px; border-radius:9px; background:var(--ink); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; }
+    .auth-wrap-simple .auth-logo .mark { width:34px; height:34px; border-radius:9px; background:#fff; display:flex; align-items:center; justify-content:center; color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; }
     .auth-wrap-simple .auth-logo .word { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:19px; }
     .auth-wrap-simple .auth-sub { font-size:12px; color:var(--ink-muted); margin:2px 0 22px; letter-spacing:0.4px; text-transform:uppercase; font-weight:600; }
     @media (max-width: 860px) {
@@ -278,7 +280,7 @@
   <div id="authScreen" class="auth-wrap hidden">
     <div class="auth-hero">
       <div class="auth-hero-logo">
-        <div class="mark">F</div>
+        <div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div>
         <div><div class="word">Fieldova Systems</div><div class="tagline">Contractor Management Platform</div></div>
       </div>
       <div class="auth-hero-mid">
@@ -325,7 +327,7 @@
   <!-- ============== SET PASSWORD (invite / recovery) ============== -->
   <div id="setPasswordScreen" class="auth-wrap-simple hidden">
     <div class="auth-card">
-      <div class="auth-logo"><div class="mark">F</div><div class="word">Fieldova Systems</div></div>
+      <div class="auth-logo"><div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div><div class="word">Fieldova Systems</div></div>
       <div class="auth-sub">Set a new password</div>
       <div id="setPasswordErrorBox"></div>
       <form id="setPasswordForm" onsubmit="handleSetPasswordSubmit(event)">
@@ -340,7 +342,7 @@
     <header class="header">
       <div class="header-content">
         <div class="header-left">
-          <div class="mark">F</div>
+          <div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div>
           <div>
             <h1>Fieldova Systems</h1>
             <p>Contractor Management Platform</p>
