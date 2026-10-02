@@ -4,17 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="pageTitle">Fieldova Systems</title>
+  <link rel="icon" type="image/png" href="assets/fieldova-mark.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap');
     :root {
-      --ink: #15171c; --ink-soft: #3f4451; --ink-muted: #6b7280;
-      --slate-900: #1a1d27; --slate-800: #262b3a; --slate-700: #3a4154; --slate-600: #525a70;
-      --primary: #2563eb; --primary-light: #3b82f6; --primary-dark: #1d4ed8;
+      --ink: #1b2530; --ink-soft: #3f4451; --ink-muted: #697582;
+      --slate-900: #202b36; --slate-800: #2c3e50; --slate-700: #34495e; --slate-600: #7f8c8d;
+      --primary: #34495e; --primary-light: #46607a; --primary-dark: #202b36;
       --accent: #0d9488; --accent-light: #14b8a6;
-      --bg: #f5f6fb; --surface: #ffffff; --border: #e6e8f0;
+      --bg: #eef1f2; --surface: #ffffff; --border: #dfe3e6;
       --overdue: #dc2626; --overdue-bg: #fee2e2; --duesoon: #d97706; --duesoon-bg: #fef3c7;
       --upcoming: #059669; --upcoming-bg: #d1fae5; --nodate: #6b7280; --nodate-bg: #eef0f7;
       --review: #7c3aed; --review-bg: #ede9fe;
@@ -29,15 +30,41 @@
     .hidden { display: none !important; }
 
     /* ---------- Auth screens ---------- */
-    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, var(--slate-900) 0%, var(--slate-800) 55%, var(--primary-dark) 140%); }
-    .auth-card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-lg); width: 100%; max-width: 400px; padding: 36px 32px; }
-    .auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-    .auth-logo .mark { width: 34px; height: 34px; border-radius: 9px; background: var(--ink); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; }
-    .auth-logo .word { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.2px; }
-    .auth-sub { font-size: 12px; color: var(--ink-muted); margin: 2px 0 22px; letter-spacing: 0.4px; text-transform: uppercase; font-weight: 600; }
-    .auth-tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 999px; padding: 4px; margin-bottom: 20px; }
-    .auth-tab { flex: 1; text-align: center; padding: 8px; border: none; background: none; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--ink-muted); }
-    .auth-tab.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+    .auth-wrap { min-height: 100vh; display: flex; background: var(--bg); }
+    .auth-hero { flex: 0 0 45%; position: relative; background: linear-gradient(165deg, var(--slate-700) 0%, var(--slate-900) 100%); color: #fff; padding: 52px 48px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .auth-hero::before { content:''; position:absolute; inset:0; opacity:0.6; background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 42px 42px; pointer-events:none; }
+    .auth-hero::after { content:''; position:absolute; width:480px; height:480px; border-radius:50%; background: radial-gradient(circle, rgba(127,140,141,0.35) 0%, transparent 70%); top:-200px; right:-200px; pointer-events:none; }
+    .auth-hero > * { position: relative; z-index: 1; }
+    .auth-hero-logo { display:flex; align-items:center; gap:11px; }
+    .auth-hero-logo .mark { width: 38px; height: 38px; border-radius: 10px; background:#fff; display:flex; align-items:center; justify-content:center; color: var(--slate-900); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:18px; flex-shrink:0; }
+    .mark img { width: 72%; height: 72%; object-fit: contain; display: block; }
+    .auth-hero-logo .word { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:19px; letter-spacing:0.2px; }
+    .auth-hero-logo .tagline { font-size:10px; letter-spacing:1.6px; text-transform:uppercase; color: rgba(255,255,255,0.55); font-weight:700; margin-top:2px; }
+    .auth-hero-mid h2 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 32px; line-height:1.25; font-weight: 800; max-width: 420px; margin-bottom: 14px; }
+    .auth-hero-mid p { font-size: 13.5px; color: rgba(255,255,255,0.68); max-width: 380px; line-height: 1.6; }
+    .auth-hero-features { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(255,255,255,0.16); margin-top: 28px; }
+    .auth-hero-features .f { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.16); display:flex; align-items:center; gap:9px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.88); }
+    .auth-hero-features .f:nth-child(odd) { padding-right: 16px; border-right: 1px solid rgba(255,255,255,0.16); }
+    .auth-hero-features .f .ico { width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; font-size: 12px; flex-shrink:0; }
+    .auth-hero-foot { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.3px; line-height:1.6; max-width: 320px; }
+
+    .auth-form-side { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+    .auth-card { width: 100%; max-width: 380px; }
+    .auth-card-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--slate-600); margin-bottom: 14px; }
+    .auth-card h1 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 25px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    .auth-card .auth-card-sub { font-size: 12.5px; color: var(--ink-muted); margin-bottom: 26px; }
+    .auth-switch { margin-top: 18px; text-align: center; font-size: 12.5px; color: var(--ink-muted); }
+    .auth-switch button { background:none; border:none; color: var(--primary); font-weight: 700; cursor:pointer; font-size: 12.5px; padding:0; }
+    .auth-wrap-simple { min-height: 100vh; display:flex; align-items:center; justify-content:center; padding:20px; background: linear-gradient(165deg, var(--slate-700), var(--slate-900)); }
+    .auth-wrap-simple .auth-card { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-lg); padding: 36px 32px; max-width: 380px; }
+    .auth-wrap-simple .auth-logo { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+    .auth-wrap-simple .auth-logo .mark { width:34px; height:34px; border-radius:9px; background:#fff; display:flex; align-items:center; justify-content:center; color:var(--ink); font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; }
+    .auth-wrap-simple .auth-logo .word { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:19px; }
+    .auth-wrap-simple .auth-sub { font-size:12px; color:var(--ink-muted); margin:2px 0 22px; letter-spacing:0.4px; text-transform:uppercase; font-weight:600; }
+    @media (max-width: 860px) {
+      .auth-hero { display: none; }
+      .auth-form-side { min-height: 100vh; }
+    }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; letter-spacing: 0.3px; text-transform: uppercase; }
     .field input, .field select, .field textarea { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13.5px; font-family: inherit; color: var(--ink); background: var(--surface); }
@@ -251,37 +278,56 @@
 
   <!-- ============== AUTH SCREEN ============== -->
   <div id="authScreen" class="auth-wrap hidden">
-    <div class="auth-card">
-      <div class="auth-logo"><div class="mark">F</div><div class="word">Fieldova Systems</div></div>
-      <div class="auth-sub">Contractor Management Platform</div>
-
-      <div class="auth-tabs">
-        <button class="auth-tab active" id="authTabLogin" onclick="setAuthMode('login')">Sign In</button>
-        <button class="auth-tab" id="authTabSignup" onclick="setAuthMode('signup')">Create Account</button>
+    <div class="auth-hero">
+      <div class="auth-hero-logo">
+        <div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div>
+        <div><div class="word">Fieldova Systems</div><div class="tagline">Contractor Management Platform</div></div>
       </div>
+      <div class="auth-hero-mid">
+        <h2>Run your jobs, not your spreadsheets.</h2>
+        <p>Every project, customer, task and crew member — in one place, built for contractors, not accountants.</p>
+        <div class="auth-hero-features">
+          <div class="f"><span class="ico">📁</span>Projects &amp; Phases</div>
+          <div class="f"><span class="ico">🧑‍💼</span>Customers</div>
+          <div class="f"><span class="ico">✅</span>Tasks &amp; Scheduling</div>
+          <div class="f"><span class="ico">👷</span>Team Workload</div>
+        </div>
+      </div>
+      <div class="auth-hero-foot">Built for roofers, electricians, HVAC, plumbers, remodelers, landscapers &amp; general contractors.</div>
+    </div>
 
-      <div id="authErrorBox"></div>
+    <div class="auth-form-side">
+      <div class="auth-card">
+        <div class="auth-card-eyebrow">Fieldova Systems</div>
+        <h1 id="authHeadline">Welcome back</h1>
+        <div class="auth-card-sub" id="authSubtext">Sign in to manage your projects, customers and team.</div>
 
-      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
-        <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" autocomplete="username" required placeholder="you@company.com"></div>
-        <div class="field"><label for="loginPassword">Password</label><input type="password" id="loginPassword" autocomplete="current-password" required placeholder="••••••••"></div>
-        <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In</button>
-        <div style="text-align:center;margin-top:14px;"><button type="button" class="link-btn" onclick="handleForgotPassword()">Forgot password?</button></div>
-      </form>
+        <div id="authErrorBox"></div>
 
-      <form id="signupForm" class="hidden" onsubmit="handleSignupSubmit(event)">
-        <div class="field"><label for="signupName">Your Name</label><input type="text" id="signupName" required placeholder="Jane Doe"></div>
-        <div class="field"><label for="signupEmail">Email</label><input type="email" id="signupEmail" autocomplete="username" required placeholder="you@company.com"></div>
-        <div class="field"><label for="signupPassword">Password</label><input type="password" id="signupPassword" autocomplete="new-password" required placeholder="At least 8 characters" minlength="8"></div>
-        <button type="submit" class="btn btn-primary btn-block" id="signupSubmitBtn">Create Account</button>
-      </form>
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="field"><label for="loginEmail">Email</label><input type="email" id="loginEmail" autocomplete="username" required placeholder="you@company.com"></div>
+          <div class="field"><label for="loginPassword">Password</label><input type="password" id="loginPassword" autocomplete="current-password" required placeholder="••••••••"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Sign In</button>
+          <div style="text-align:center;margin-top:14px;"><button type="button" class="link-btn" onclick="handleForgotPassword()">Forgot password?</button></div>
+        </form>
+
+        <form id="signupForm" class="hidden" onsubmit="handleSignupSubmit(event)">
+          <div class="field"><label for="signupName">Your Name</label><input type="text" id="signupName" required placeholder="Jane Doe"></div>
+          <div class="field"><label for="signupEmail">Email</label><input type="email" id="signupEmail" autocomplete="username" required placeholder="you@company.com"></div>
+          <div class="field"><label for="signupPassword">Password</label><input type="password" id="signupPassword" autocomplete="new-password" required placeholder="At least 8 characters" minlength="8"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="signupSubmitBtn">Create Account</button>
+        </form>
+
+        <div class="auth-switch" id="authSwitchLogin">New to Fieldova Systems? <button type="button" onclick="setAuthMode('signup')">Create an account</button></div>
+        <div class="auth-switch hidden" id="authSwitchSignup">Already have an account? <button type="button" onclick="setAuthMode('login')">Sign in</button></div>
+      </div>
     </div>
   </div>
 
   <!-- ============== SET PASSWORD (invite / recovery) ============== -->
-  <div id="setPasswordScreen" class="auth-wrap hidden">
+  <div id="setPasswordScreen" class="auth-wrap-simple hidden">
     <div class="auth-card">
-      <div class="auth-logo"><div class="mark">F</div><div class="word">Fieldova Systems</div></div>
+      <div class="auth-logo"><div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div><div class="word">Fieldova Systems</div></div>
       <div class="auth-sub">Set a new password</div>
       <div id="setPasswordErrorBox"></div>
       <form id="setPasswordForm" onsubmit="handleSetPasswordSubmit(event)">
@@ -296,7 +342,7 @@
     <header class="header">
       <div class="header-content">
         <div class="header-left">
-          <div class="mark">F</div>
+          <div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div>
           <div>
             <h1>Fieldova Systems</h1>
             <p>Contractor Management Platform</p>
@@ -526,10 +572,13 @@
     // Auth
     // ================================================================
     function setAuthMode(mode) {
-      document.getElementById('authTabLogin').classList.toggle('active', mode === 'login');
-      document.getElementById('authTabSignup').classList.toggle('active', mode === 'signup');
-      document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
-      document.getElementById('signupForm').classList.toggle('hidden', mode !== 'signup');
+      const isLogin = mode === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('signupForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authSwitchLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('authSwitchSignup').classList.toggle('hidden', isLogin);
+      document.getElementById('authHeadline').textContent = isLogin ? 'Welcome back' : 'Create your account';
+      document.getElementById('authSubtext').textContent = isLogin ? 'Sign in to manage your projects, customers and team.' : 'Set up your Fieldova Systems account to get started.';
       document.getElementById('authErrorBox').innerHTML = '';
     }
     function showAuthError(msg) {
