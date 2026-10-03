@@ -65,6 +65,83 @@
       .auth-hero { display: none; }
       .auth-form-side { min-height: 100vh; }
     }
+
+    /* ---------- Landing / marketing page ---------- */
+    .lp-nav { position: sticky; top: 0; z-index: 200; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .lp-nav-inner { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .lp-nav-logo { display: flex; align-items: center; gap: 10px; }
+    .lp-nav-logo .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--slate-900); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .lp-nav-logo .mark img { width: 70%; height: 70%; object-fit: contain; display:block; }
+    .lp-nav-logo .word { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; color: var(--ink); }
+    .lp-nav-links { display: flex; gap: 26px; }
+    .lp-nav-links a { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
+    .lp-nav-links a:hover { color: var(--primary); }
+    .lp-nav-cta { display: flex; gap: 10px; align-items: center; }
+    @media (max-width: 760px) { .lp-nav-links { display: none; } }
+
+    .lp-hero { position: relative; overflow: hidden; background: linear-gradient(165deg, var(--slate-700) 0%, var(--slate-900) 100%); color: #fff; padding: 90px 24px 100px; text-align: center; }
+    .lp-hero::before { content:''; position:absolute; inset:0; opacity:0.5; background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 46px 46px; pointer-events:none; }
+    .lp-hero::after { content:''; position:absolute; width:620px; height:620px; border-radius:50%; background: radial-gradient(circle, rgba(127,140,141,0.3) 0%, transparent 70%); top:-280px; left:50%; transform:translateX(-50%); pointer-events:none; }
+    .lp-hero > * { position: relative; z-index: 1; }
+    .lp-hero-badge { display:inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; margin-bottom: 22px; }
+    .lp-hero h1 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 44px; font-weight: 800; line-height: 1.2; max-width: 760px; margin: 0 auto 18px; }
+    .lp-hero p { font-size: 15.5px; color: rgba(255,255,255,0.72); max-width: 560px; margin: 0 auto 32px; line-height: 1.65; }
+    .lp-hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .lp-hero-ctas .btn { padding: 12px 26px; font-size: 13.5px; }
+    @media (max-width: 600px) { .lp-hero h1 { font-size: 30px; } }
+
+    .lp-section { max-width: 1160px; margin: 0 auto; padding: 84px 24px; }
+    .lp-section-alt { background: var(--surface); }
+    .lp-section-dark { background: linear-gradient(165deg, var(--slate-800) 0%, var(--slate-900) 100%); color: #fff; }
+    .lp-head { text-align: center; max-width: 620px; margin: 0 auto 48px; }
+    .lp-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--slate-600); margin-bottom: 10px; }
+    .lp-section-dark .lp-eyebrow { color: rgba(255,255,255,0.55); }
+    .lp-h2 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 30px; font-weight: 800; margin-bottom: 12px; line-height:1.25; }
+    .lp-sub { font-size: 13.5px; color: var(--ink-muted); line-height: 1.65; }
+    .lp-section-dark .lp-sub { color: rgba(255,255,255,0.68); }
+
+    .lp-features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .lp-feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 24px; box-shadow: var(--shadow-sm); }
+    .lp-feature-icon { width: 42px; height: 42px; border-radius: 11px; background: var(--bg); display:flex; align-items:center; justify-content:center; font-size: 19px; margin-bottom: 16px; }
+    .lp-feature-card h3 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 14.5px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
+    .lp-feature-card p { font-size: 12.5px; color: var(--ink-muted); line-height: 1.6; }
+    @media (max-width: 860px) { .lp-features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .lp-features-grid { grid-template-columns: 1fr; } }
+
+    .lp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .lp-step { position: relative; padding: 0 6px; }
+    .lp-step-num { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size: 14px; margin-bottom: 14px; }
+    .lp-step h3 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 13.5px; font-weight: 800; margin-bottom: 7px; color: var(--ink); }
+    .lp-step p { font-size: 12px; color: var(--ink-muted); line-height: 1.6; }
+    @media (max-width: 860px) { .lp-steps { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .lp-steps { grid-template-columns: 1fr; } }
+
+    .lp-trades-wrap { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; }
+    .lp-trade-chip { padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9); }
+
+    .lp-pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+    .lp-price-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 30px 26px; display: flex; flex-direction: column; }
+    .lp-price-card.featured { border-color: var(--primary); box-shadow: var(--shadow-lg); position: relative; transform: translateY(-6px); }
+    .lp-price-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; }
+    .lp-price-plan { font-family:'Plus Jakarta Sans',sans-serif; font-size: 15px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+    .lp-price-desc { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 18px; }
+    .lp-price-amount { font-family:'Plus Jakarta Sans',sans-serif; font-size: 36px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
+    .lp-price-amount span { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+    .lp-price-list { list-style: none; margin: 20px 0 24px; flex: 1; }
+    .lp-price-list li { font-size: 12.5px; color: var(--ink-soft); padding: 7px 0; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
+    .lp-price-list li:first-child { border-top: none; }
+    .lp-price-list li::before { content: '✓'; color: var(--upcoming); font-weight: 800; flex-shrink: 0; }
+    .lp-price-note { text-align:center; font-size: 11.5px; color: var(--ink-muted); margin-top: 28px; }
+    @media (max-width: 860px) { .lp-pricing-grid { grid-template-columns: 1fr; } .lp-price-card.featured { transform: none; } }
+
+    .lp-cta-band { text-align: center; padding: 80px 24px; background: linear-gradient(165deg, var(--slate-700) 0%, var(--slate-900) 100%); color: #fff; }
+    .lp-cta-band h2 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 28px; font-weight: 800; margin-bottom: 14px; }
+    .lp-cta-band p { font-size: 13.5px; color: rgba(255,255,255,0.68); margin-bottom: 28px; }
+
+    .lp-footer { padding: 36px 24px; text-align: center; border-top: 1px solid var(--border); }
+    .lp-footer .word { font-family:'Plus Jakarta Sans',sans-serif; font-weight: 800; font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+    .lp-footer p { font-size: 11px; color: var(--ink-muted); }
+
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; letter-spacing: 0.3px; text-transform: uppercase; }
     .field input, .field select, .field textarea { width: 100%; padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13.5px; font-family: inherit; color: var(--ink); background: var(--surface); }
@@ -276,6 +353,190 @@
   <!-- ============== AUTH LOADING ============== -->
   <div id="authLoading"><div>Loading Fieldova Systems…</div></div>
 
+  <!-- ============== LANDING / MARKETING PAGE ============== -->
+  <div id="landingScreen" class="hidden">
+    <nav class="lp-nav">
+      <div class="lp-nav-inner">
+        <div class="lp-nav-logo">
+          <div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div>
+          <div class="word">Fieldova Systems</div>
+        </div>
+        <div class="lp-nav-links">
+          <a onclick="document.getElementById('lpFeatures').scrollIntoView({behavior:'smooth'})">Features</a>
+          <a onclick="document.getElementById('lpHowItWorks').scrollIntoView({behavior:'smooth'})">How It Works</a>
+          <a onclick="document.getElementById('lpPricing').scrollIntoView({behavior:'smooth'})">Pricing</a>
+          <a onclick="document.getElementById('lpWhoFor').scrollIntoView({behavior:'smooth'})">Who It's For</a>
+        </div>
+        <div class="lp-nav-cta">
+          <button class="btn btn-ghost btn-sm" onclick="enterAuth('login')">Sign In</button>
+          <button class="btn btn-primary btn-sm" onclick="enterAuth('signup')">Get Started</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="lp-hero">
+      <div class="lp-hero-badge">Contractor &amp; Service Business Management Platform</div>
+      <h1>Run the work. Know the numbers. Keep everything moving.</h1>
+      <p>Fieldova brings your projects, customers, tasks, schedules, teams and job performance together in one simple platform — built for the businesses that keep homes, properties and communities running.</p>
+      <div class="lp-hero-ctas">
+        <button class="btn btn-primary" onclick="enterAuth('signup')">Get Started</button>
+        <button class="btn btn-secondary" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.25);" onclick="enterAuth('login')">Sign In</button>
+      </div>
+    </header>
+
+    <section class="lp-section" id="lpFeatures">
+      <div class="lp-head">
+        <div class="lp-eyebrow">What It's About</div>
+        <h2 class="lp-h2">Everything you need to manage the work</h2>
+        <p class="lp-sub">One platform to organize the work, manage the team, and keep your business moving — instead of juggling spreadsheets, text threads, and sticky notes.</p>
+      </div>
+      <div class="lp-features-grid">
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">📁</div>
+          <h3>Projects &amp; Jobs</h3>
+          <p>Track every job from start to finish, including phases, progress, deadlines, and status.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">🧑‍💼</div>
+          <h3>Customers</h3>
+          <p>Keep customer information, job history, communication, and project details organized in one place.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">✅</div>
+          <h3>Tasks &amp; Scheduling</h3>
+          <p>Assign work, manage deadlines, and keep your team focused on what needs to get done — for one-off jobs and recurring work alike.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">👷</div>
+          <h3>Team &amp; Workload</h3>
+          <p>See who is responsible for what, balance workloads, and keep projects moving.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">📅</div>
+          <h3>Calendar</h3>
+          <p>A single calendar for project dates, task due dates, and recurring work — month, week, day, or list view.</p>
+        </div>
+        <div class="lp-feature-card">
+          <div class="lp-feature-icon">📈</div>
+          <h3>Project Tracking &amp; Analysis</h3>
+          <p>Understand how your jobs are performing with clear insight into progress, cost, and profitability.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section lp-section-alt" id="lpHowItWorks">
+      <div class="lp-head">
+        <div class="lp-eyebrow">How It Works</div>
+        <h2 class="lp-h2">From first call to final walkthrough</h2>
+        <p class="lp-sub">Every job follows the same simple path, so nothing falls through the cracks.</p>
+      </div>
+      <div class="lp-steps">
+        <div class="lp-step">
+          <div class="lp-step-num">1</div>
+          <h3>Add a Customer</h3>
+          <p>Save their contact info once, and every project for them lives in one place.</p>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step-num">2</div>
+          <h3>Create a Project</h3>
+          <p>Set the scope, value, and target dates, then break it into phases.</p>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step-num">3</div>
+          <h3>Assign Tasks</h3>
+          <p>Hand off work to your team with due dates and priorities — project-specific or recurring.</p>
+        </div>
+        <div class="lp-step">
+          <div class="lp-step-num">4</div>
+          <h3>Track &amp; Get Paid</h3>
+          <p>Watch progress, costs and billing milestones in real time, right through to completion.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lp-section-dark" id="lpWhoFor" style="padding:84px 24px;">
+      <div class="lp-head">
+        <div class="lp-eyebrow">Who It's For</div>
+        <h2 class="lp-h2">Built for the people who do the work</h2>
+        <p class="lp-sub">One platform to organize the work, manage the team, and keep your business moving.</p>
+      </div>
+      <div class="lp-trades-wrap">
+        <span class="lp-trade-chip">Roofers</span>
+        <span class="lp-trade-chip">Electricians</span>
+        <span class="lp-trade-chip">HVAC Contractors</span>
+        <span class="lp-trade-chip">Plumbers</span>
+        <span class="lp-trade-chip">Remodelers</span>
+        <span class="lp-trade-chip">Landscapers</span>
+        <span class="lp-trade-chip">Painters</span>
+        <span class="lp-trade-chip">Fencers</span>
+        <span class="lp-trade-chip">General Contractors</span>
+        <span class="lp-trade-chip">Maintenance Companies</span>
+        <span class="lp-trade-chip">Specialty Trades</span>
+      </div>
+    </section>
+
+    <section class="lp-section" id="lpPricing">
+      <div class="lp-head">
+        <div class="lp-eyebrow">Subscriptions</div>
+        <h2 class="lp-h2">Simple, straightforward pricing</h2>
+        <p class="lp-sub">Start free, upgrade when your team grows. Cancel anytime.</p>
+      </div>
+      <div class="lp-pricing-grid">
+        <div class="lp-price-card">
+          <div class="lp-price-plan">Starter</div>
+          <div class="lp-price-desc">For solo operators getting organized.</div>
+          <div class="lp-price-amount">$19<span>/mo</span></div>
+          <ul class="lp-price-list">
+            <li>Up to 25 active projects</li>
+            <li>Unlimited customers</li>
+            <li>Task &amp; recurring task tracking</li>
+            <li>Shared calendar</li>
+            <li>1 team member</li>
+          </ul>
+          <button class="btn btn-secondary btn-block" onclick="enterAuth('signup')">Get Started</button>
+        </div>
+        <div class="lp-price-card featured">
+          <div class="lp-price-badge">Most Popular</div>
+          <div class="lp-price-plan">Professional</div>
+          <div class="lp-price-desc">For growing crews managing real workload.</div>
+          <div class="lp-price-amount">$49<span>/mo</span></div>
+          <ul class="lp-price-list">
+            <li>Unlimited projects</li>
+            <li>Unlimited customers</li>
+            <li>Project phases &amp; billing milestones</li>
+            <li>Team workload &amp; reporting</li>
+            <li>Up to 10 team members</li>
+          </ul>
+          <button class="btn btn-primary btn-block" onclick="enterAuth('signup')">Get Started</button>
+        </div>
+        <div class="lp-price-card">
+          <div class="lp-price-plan">Business</div>
+          <div class="lp-price-desc">For established contractors running multiple crews.</div>
+          <div class="lp-price-amount">$99<span>/mo</span></div>
+          <ul class="lp-price-list">
+            <li>Everything in Professional</li>
+            <li>Unlimited team members</li>
+            <li>Advanced reports &amp; exports</li>
+            <li>Priority support</li>
+          </ul>
+          <button class="btn btn-secondary btn-block" onclick="enterAuth('signup')">Get Started</button>
+        </div>
+      </div>
+      <div class="lp-price-note">Pricing shown is illustrative while billing is being finalized — no card required to get started today.</div>
+    </section>
+
+    <section class="lp-cta-band">
+      <h2>Ready to get organized?</h2>
+      <p>Bring your projects, customers, and team into one place today.</p>
+      <button class="btn btn-primary" onclick="enterAuth('signup')">Create Your Account</button>
+    </section>
+
+    <footer class="lp-footer">
+      <div class="word">Fieldova Systems</div>
+      <p>Work organized. Projects moving. Business growing. · © <span id="lpYear"></span> Fieldova Systems</p>
+    </footer>
+  </div>
+
   <!-- ============== AUTH SCREEN ============== -->
   <div id="authScreen" class="auth-wrap hidden">
     <div class="auth-hero">
@@ -298,6 +559,7 @@
 
     <div class="auth-form-side">
       <div class="auth-card">
+        <button type="button" class="workspace-back" style="margin-bottom:10px;" onclick="backToLanding()">← Back</button>
         <div class="auth-card-eyebrow">Fieldova Systems</div>
         <h1 id="authHeadline">Welcome back</h1>
         <div class="auth-card-sub" id="authSubtext">Sign in to manage your projects, customers and team.</div>
@@ -651,7 +913,21 @@
     async function handleLogout() {
       if (!confirmAction('Sign out of Fieldova Systems?')) return;
       dataLoadedForSession = false;
+      pastLanding = false;
       await supabaseClient.auth.signOut();
+    }
+
+    let pastLanding = false;
+    function enterAuth(mode) {
+      pastLanding = true;
+      document.getElementById('landingScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      setAuthMode(mode || 'login');
+    }
+    function backToLanding() {
+      pastLanding = false;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('landingScreen').classList.remove('hidden');
     }
 
     async function initApp() {
@@ -685,10 +961,17 @@
       if (!session) {
         appShell.classList.add('hidden');
         setPasswordScreen.classList.add('hidden');
-        authScreen.classList.remove('hidden');
+        if (pastLanding) {
+          document.getElementById('landingScreen').classList.add('hidden');
+          authScreen.classList.remove('hidden');
+        } else {
+          authScreen.classList.add('hidden');
+          document.getElementById('landingScreen').classList.remove('hidden');
+        }
         return;
       }
 
+      document.getElementById('landingScreen').classList.add('hidden');
       authScreen.classList.add('hidden');
       setPasswordScreen.classList.add('hidden');
       appShell.classList.remove('hidden');
@@ -2644,7 +2927,11 @@
       } catch (e) { showToast(e.message || 'Could not update password', 'error'); }
     }
 
-    document.addEventListener('DOMContentLoaded', initApp);
+    document.addEventListener('DOMContentLoaded', () => {
+      const yearEl = document.getElementById('lpYear');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+      initApp();
+    });
   </script>
 </body>
 </html>
