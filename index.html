@@ -70,8 +70,8 @@
     .lp-nav { position: sticky; top: 0; z-index: 200; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
     .lp-nav-inner { max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .lp-nav-logo { display: flex; align-items: center; gap: 10px; }
-    .lp-nav-logo .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--slate-900); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-    .lp-nav-logo .mark img { width: 70%; height: 70%; object-fit: contain; display:block; }
+    .lp-nav-logo .mark { width: 32px; height: 32px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .lp-nav-logo .mark img { width: 100%; height: 100%; object-fit: contain; display:block; }
     .lp-nav-logo .word { font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:17px; color: var(--ink); }
     .lp-nav-links { display: flex; gap: 26px; }
     .lp-nav-links a { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); text-decoration: none; cursor: pointer; }
@@ -102,7 +102,10 @@
 
     .lp-features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
     .lp-feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px 24px; box-shadow: var(--shadow-sm); }
-    .lp-feature-icon { width: 42px; height: 42px; border-radius: 11px; background: var(--bg); display:flex; align-items:center; justify-content:center; font-size: 19px; margin-bottom: 16px; }
+    .lp-feature-icon { width: 42px; height: 42px; border-radius: 11px; background: var(--bg); display:flex; align-items:center; justify-content:center; font-size: 19px; margin-bottom: 16px; color: var(--primary); }
+    .lp-feature-icon svg { width: 21px; height: 21px; }
+    .auth-hero-features .f .ico svg { width: 14px; height: 14px; }
+    .icon-svg { stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
     .lp-feature-card h3 { font-family:'Plus Jakarta Sans',sans-serif; font-size: 14.5px; font-weight: 800; margin-bottom: 8px; color: var(--ink); }
     .lp-feature-card p { font-size: 12.5px; color: var(--ink-muted); line-height: 1.6; }
     @media (max-width: 860px) { .lp-features-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -392,32 +395,32 @@
       </div>
       <div class="lp-features-grid">
         <div class="lp-feature-card">
-          <div class="lp-feature-icon">📁</div>
+          <div class="lp-feature-icon"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l1.8 2H19.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-10z"/></svg></div>
           <h3>Projects &amp; Jobs</h3>
           <p>Track every job from start to finish, including phases, progress, deadlines, and status.</p>
         </div>
         <div class="lp-feature-card">
-          <div class="lp-feature-icon">🧑‍💼</div>
+          <div class="lp-feature-icon"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 19.5c0-3.8 3.2-6.5 7-6.5s7 2.7 7 6.5"/></svg></div>
           <h3>Customers</h3>
           <p>Keep customer information, job history, communication, and project details organized in one place.</p>
         </div>
         <div class="lp-feature-card">
-          <div class="lp-feature-icon">✅</div>
+          <div class="lp-feature-icon"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.3l2.6 2.6L16 9.5"/></svg></div>
           <h3>Tasks &amp; Scheduling</h3>
           <p>Assign work, manage deadlines, and keep your team focused on what needs to get done — for one-off jobs and recurring work alike.</p>
         </div>
         <div class="lp-feature-card">
-          <div class="lp-feature-icon">👷</div>
+          <div class="lp-feature-icon"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.8"/><path d="M3.3 19c0-3 2.4-5.4 5.2-5.4s5.2 2.4 5.2 5.4"/><circle cx="16.5" cy="9" r="2.3"/><path d="M14.3 13.8c2.6.3 4.6 2.5 4.6 5.2"/></svg></div>
           <h3>Team &amp; Workload</h3>
           <p>See who is responsible for what, balance workloads, and keep projects moving.</p>
         </div>
         <div class="lp-feature-card">
-          <div class="lp-feature-icon">📅</div>
+          <div class="lp-feature-icon"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.8h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg></div>
           <h3>Calendar</h3>
           <p>A single calendar for project dates, task due dates, and recurring work — month, week, day, or list view.</p>
         </div>
         <div class="lp-feature-card">
-          <div class="lp-feature-icon">📈</div>
+          <div class="lp-feature-icon"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-7"/><path d="M16.5 7h4.5v4.5"/></svg></div>
           <h3>Project Tracking &amp; Analysis</h3>
           <p>Understand how your jobs are performing with clear insight into progress, cost, and profitability.</p>
         </div>
@@ -548,10 +551,10 @@
         <h2>Run the work. Know the numbers. Keep everything moving.</h2>
         <p>Fieldova brings your projects, customers, tasks, schedules, teams and job performance together in one simple platform — built for the businesses that keep homes, properties and communities running.</p>
         <div class="auth-hero-features">
-          <div class="f"><span class="ico">📁</span>Projects &amp; Jobs</div>
-          <div class="f"><span class="ico">🧑‍💼</span>Customers</div>
-          <div class="f"><span class="ico">✅</span>Tasks &amp; Scheduling</div>
-          <div class="f"><span class="ico">👷</span>Team &amp; Workload</div>
+          <div class="f"><span class="ico"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l1.8 2H19.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-10z"/></svg></span>Projects &amp; Jobs</div>
+          <div class="f"><span class="ico"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 19.5c0-3.8 3.2-6.5 7-6.5s7 2.7 7 6.5"/></svg></span>Customers</div>
+          <div class="f"><span class="ico"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.3l2.6 2.6L16 9.5"/></svg></span>Tasks &amp; Scheduling</div>
+          <div class="f"><span class="ico"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.8"/><path d="M3.3 19c0-3 2.4-5.4 5.2-5.4s5.2 2.4 5.2 5.4"/><circle cx="16.5" cy="9" r="2.3"/><path d="M14.3 13.8c2.6.3 4.6 2.5 4.6 5.2"/></svg></span>Team &amp; Workload</div>
         </div>
       </div>
       <div class="auth-hero-foot">Built for roofers, electricians, HVAC contractors, plumbers, remodelers, landscapers, painters, fencers, general contractors, maintenance companies and specialty trades of all kinds. Work organized. Projects moving. Business growing.</div>
