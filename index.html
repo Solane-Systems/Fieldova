@@ -241,7 +241,7 @@
     tbody tr.clickable { cursor: pointer; }
     td.currency { text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--ink); }
     .empty-state { text-align: center; padding: 50px 20px; }
-    .empty-icon { font-size: 30px; margin-bottom: 8px; opacity: 0.5; }
+    .empty-icon { display: flex; align-items: center; justify-content: center; margin-bottom: 8px; opacity: 0.4; color: var(--ink-muted); }
     .empty-title { font-weight: 700; color: var(--ink-soft); font-size: 13px; }
     .empty-text { color: var(--ink-muted); font-size: 12px; }
 
@@ -621,14 +621,14 @@
     </header>
 
     <nav class="tabs" id="mainTabs">
-      <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
-      <button class="tab" data-tab="projects" onclick="switchTab('projects')">📁 Projects</button>
-      <button class="tab" data-tab="customers" onclick="switchTab('customers')">🧑‍💼 Customers</button>
-      <button class="tab" data-tab="tasks" onclick="switchTab('tasks')">✅ Tasks</button>
-      <button class="tab" data-tab="calendar" onclick="switchTab('calendar')">📅 Calendar</button>
-      <button class="tab" data-tab="team" onclick="switchTab('team')">👷 Team</button>
-      <button class="tab" data-tab="reports" onclick="switchTab('reports')">📈 Reports</button>
-      <button class="tab" data-tab="settings" onclick="switchTab('settings')">⚙️ Settings</button>
+      <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/></svg> Dashboard</button>
+      <button class="tab" data-tab="projects" onclick="switchTab('projects')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l1.8 2H19.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-10z"/></svg> Projects</button>
+      <button class="tab" data-tab="customers" onclick="switchTab('customers')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="8" r="3.4"/><path d="M5 19.5c0-3.8 3.2-6.5 7-6.5s7 2.7 7 6.5"/></svg> Customers</button>
+      <button class="tab" data-tab="tasks" onclick="switchTab('tasks')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.3l2.6 2.6L16 9.5"/></svg> Tasks</button>
+      <button class="tab" data-tab="calendar" onclick="switchTab('calendar')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.8h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg> Calendar</button>
+      <button class="tab" data-tab="team" onclick="switchTab('team')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><circle cx="8.5" cy="8" r="2.8"/><path d="M3.3 19c0-3 2.4-5.4 5.2-5.4s5.2 2.4 5.2 5.4"/><circle cx="16.5" cy="9" r="2.3"/><path d="M14.3 13.8c2.6.3 4.6 2.5 4.6 5.2"/></svg> Team</button>
+      <button class="tab" data-tab="reports" onclick="switchTab('reports')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><path d="M4 16l5-5 4 4 7-7"/><path d="M16.5 7h4.5v4.5"/></svg> Reports</button>
+      <button class="tab" data-tab="settings" onclick="switchTab('settings')"><svg class="icon-svg" viewBox="0 0 24 24" width="15" height="15"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="14" x2="20" y2="14"/><circle cx="16" cy="14" r="2"/><line x1="4" y1="19" x2="20" y2="19"/><circle cx="11" cy="19" r="2"/></svg> Settings</button>
     </nav>
 
     <main class="content">
@@ -812,6 +812,34 @@
       if (!e.target.closest('.dropdown-wrapper')) closeAllDropdowns();
     });
     function confirmAction(message) { return window.confirm(message); }
+
+    // Shared line-icon set (same visual language as the landing/login pages)
+    const ICON_PATHS = {
+      folder: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l1.8 2H19.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-10z"/>',
+      customer: '<circle cx="12" cy="8" r="3.4"/><path d="M5 19.5c0-3.8 3.2-6.5 7-6.5s7 2.7 7 6.5"/>',
+      checksquare: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.3 12.3l2.6 2.6L16 9.5"/>',
+      team: '<circle cx="8.5" cy="8" r="2.8"/><path d="M3.3 19c0-3 2.4-5.4 5.2-5.4s5.2 2.4 5.2 5.4"/><circle cx="16.5" cy="9" r="2.3"/><path d="M14.3 13.8c2.6.3 4.6 2.5 4.6 5.2"/>',
+      calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.8h17"/><path d="M8 3v4"/><path d="M16 3v4"/>',
+      trending: '<path d="M4 16l5-5 4 4 7-7"/><path d="M16.5 7h4.5v4.5"/>',
+      grid: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/>',
+      sliders: '<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="14" x2="20" y2="14"/><circle cx="16" cy="14" r="2"/><line x1="4" y1="19" x2="20" y2="19"/><circle cx="11" cy="19" r="2"/>',
+      arrowUpRight: '<path d="M7 17L17 7"/><path d="M8 7h9v9"/>',
+      flag: '<path d="M6 21V4"/><path d="M6 4.5h12l-2.8 3.5L18 11.5H6"/>',
+      checkCircle: '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6L16 9.5"/>',
+      alertTriangle: '<path d="M12 4.5 21 19.5H3L12 4.5z"/><path d="M12 10v4.2"/><circle cx="12" cy="16.7" r="0.75" fill="currentColor" stroke="none"/>',
+      target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>',
+      clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3.5 2"/>',
+      alertCircle: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.2"/><circle cx="12" cy="16.3" r="0.75" fill="currentColor" stroke="none"/>',
+      progressArc: '<circle cx="12" cy="12" r="8.5" stroke-opacity="0.25"/><path d="M12 3.5a8.5 8.5 0 0 1 6 14.5"/>',
+      eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/>',
+      dollar: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10"/><path d="M15 9.6c0-1.4-1.3-2.4-3-2.4s-3 .9-3 2.2c0 2.9 6 1.3 6 4.3 0 1.3-1.3 2.3-3 2.3s-3-1-3-2.4"/>',
+      calculator: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8 7.5h8"/><path d="M8.3 12h.1M12 12h.1M15.7 12h.1M8.3 15.5h.1M12 15.5h.1M15.7 15.5h.1"/>',
+      document: '<path d="M7 3.5h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M14 3.5V8h4.5"/><path d="M9 12.5h6M9 15.5h6"/>',
+    };
+    function icon(name, size) {
+      size = size || 18;
+      return `<svg class="icon-svg" viewBox="0 0 24 24" width="${size}" height="${size}">${ICON_PATHS[name] || ''}</svg>`;
+    }
 
     function Ring(pct, size, stroke, color) {
       pct = Math.max(0, Math.min(100, pct || 0));
@@ -1140,30 +1168,30 @@
 
         <div class="section-title">Project Overview</div>
         <div class="cards-grid">
-          ${dashKpi('📁','#2563eb', active.length, 'Active Projects', () => switchTab('projects'))}
-          ${dashKpi('🚀','#0d9488', startingSoon.length, 'Starting Soon (14d)', () => switchTab('projects'))}
-          ${dashKpi('🏁','#7c3aed', nearingCompletion.length, 'Nearing Completion', () => switchTab('projects'))}
-          ${dashKpi('✅','#059669', completed.length, 'Completed Projects', () => switchTab('projects'))}
-          ${dashKpi('⚠️','#dc2626', delayed.length, 'Delayed Projects', () => switchTab('projects'))}
+          ${dashKpi('folder','#2563eb', active.length, 'Active Projects', () => switchTab('projects'))}
+          ${dashKpi('arrowUpRight','#0d9488', startingSoon.length, 'Starting Soon (14d)', () => switchTab('projects'))}
+          ${dashKpi('flag','#7c3aed', nearingCompletion.length, 'Nearing Completion', () => switchTab('projects'))}
+          ${dashKpi('checkCircle','#059669', completed.length, 'Completed Projects', () => switchTab('projects'))}
+          ${dashKpi('alertTriangle','#dc2626', delayed.length, 'Delayed Projects', () => switchTab('projects'))}
         </div>
 
         <div class="section-title">Task Overview</div>
         <div class="cards-grid">
-          ${dashKpi('📌','#2563eb', dueToday.length, 'Due Today', () => switchTab('tasks'))}
-          ${dashKpi('⏭️','#0d9488', upcoming.length, 'Upcoming (7d)', () => switchTab('tasks'))}
-          ${dashKpi('🔴','#dc2626', overdueTasks.length, 'Overdue', () => switchTab('tasks'))}
-          ${dashKpi('⚙️','#d97706', inProgress.length, 'In Progress', () => switchTab('tasks'))}
-          ${dashKpi('👀','#7c3aed', inReview.length, 'Awaiting Review', () => switchTab('tasks'))}
-          ${dashKpi('🎉','#059669', completedTasks.length, 'Completed', () => switchTab('tasks'))}
+          ${dashKpi('target','#2563eb', dueToday.length, 'Due Today', () => switchTab('tasks'))}
+          ${dashKpi('clock','#0d9488', upcoming.length, 'Upcoming (7d)', () => switchTab('tasks'))}
+          ${dashKpi('alertCircle','#dc2626', overdueTasks.length, 'Overdue', () => switchTab('tasks'))}
+          ${dashKpi('progressArc','#d97706', inProgress.length, 'In Progress', () => switchTab('tasks'))}
+          ${dashKpi('eye','#7c3aed', inReview.length, 'Awaiting Review', () => switchTab('tasks'))}
+          ${dashKpi('checkCircle','#059669', completedTasks.length, 'Completed', () => switchTab('tasks'))}
         </div>
 
         <div class="section-title">Financial Overview</div>
         <div class="cards-grid">
-          ${dashKpi('💰','#2563eb', formatAbbrevCurrency(totalValue), 'Total Project Value', () => switchTab('reports'))}
-          ${dashKpi('📐','#6b7280', formatAbbrevCurrency(estCosts), 'Estimated Costs', () => switchTab('reports'))}
-          ${dashKpi('🧾','#d97706', formatAbbrevCurrency(actCosts), 'Actual Costs', () => switchTab('reports'))}
-          ${dashKpi('📈','#0d9488', formatAbbrevCurrency(estProfit), 'Estimated Profit', () => switchTab('reports'))}
-          ${dashKpi(curProfit >= 0 ? '✅' : '⚠️', curProfit >= 0 ? '#059669' : '#dc2626', formatAbbrevCurrency(curProfit), 'Current Profitability', () => switchTab('reports'))}
+          ${dashKpi('dollar','#2563eb', formatAbbrevCurrency(totalValue), 'Total Project Value', () => switchTab('reports'))}
+          ${dashKpi('calculator','#6b7280', formatAbbrevCurrency(estCosts), 'Estimated Costs', () => switchTab('reports'))}
+          ${dashKpi('document','#d97706', formatAbbrevCurrency(actCosts), 'Actual Costs', () => switchTab('reports'))}
+          ${dashKpi('trending','#0d9488', formatAbbrevCurrency(estProfit), 'Estimated Profit', () => switchTab('reports'))}
+          ${dashKpi(curProfit >= 0 ? 'checkCircle' : 'alertTriangle', curProfit >= 0 ? '#059669' : '#dc2626', formatAbbrevCurrency(curProfit), 'Current Profitability', () => switchTab('reports'))}
         </div>
 
         <div class="two-col">
@@ -1178,11 +1206,11 @@
         </div>
       `;
     }
-    function dashKpi(icon, color, value, label, onClick) {
+    function dashKpi(iconName, color, value, label, onClick) {
       const fnName = '__dashKpi_' + Math.random().toString(36).slice(2);
       window[fnName] = onClick;
       return `<div class="card clickable" onclick="window.${fnName}()">
-        <div class="kpi-icon" style="background:${color}1a;color:${color}">${icon}</div>
+        <div class="kpi-icon" style="background:${color}1a;color:${color}">${icon(iconName, 17)}</div>
         <div class="card-value">${value}</div>
         <div class="card-title">${label}</div>
       </div>`;
@@ -1249,7 +1277,7 @@
       let rows = customers.filter(c => !search || [c.name, c.company_name, c.email, c.phone].some(v => (v||'').toLowerCase().includes(search)));
       rows = rows.sort((a,b) => (a.name||'').localeCompare(b.name||''));
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><div class="empty-icon">🧑‍💼</div><div class="empty-title">No customers yet</div><div class="empty-text">Add your first customer to start creating projects for them.</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><div class="empty-icon">${icon('customer',30)}</div><div class="empty-title">No customers yet</div><div class="empty-text">Add your first customer to start creating projects for them.</div></td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map(c => {
@@ -1559,7 +1587,7 @@
         return ((av||0) - (bv||0)) * projectSortDir;
       });
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state"><div class="empty-icon">📁</div><div class="empty-title">No matching projects</div><div class="empty-text">Create a project to start tracking work.</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state"><div class="empty-icon">${icon('folder',30)}</div><div class="empty-title">No matching projects</div><div class="empty-text">Create a project to start tracking work.</div></td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map(p => {
@@ -2189,7 +2217,7 @@
       }).sort((a,b) => (parseFlexibleDate(a.due_date)||new Date(8640000000000000)) - (parseFlexibleDate(b.due_date)||new Date(8640000000000000)));
 
       if (!rows.length) {
-        panel.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">No matching tasks</div><div class="empty-text">Create a task linked to a project, or a standalone recurring company task.</div></div>`;
+        panel.innerHTML = `<div class="empty-state"><div class="empty-icon">${icon('checksquare',30)}</div><div class="empty-title">No matching tasks</div><div class="empty-text">Create a task linked to a project, or a standalone recurring company task.</div></div>`;
         return;
       }
       panel.innerHTML = rows.map(t => {
@@ -2474,7 +2502,7 @@
                 <td style="color:${w.overdueTasks?'var(--overdue)':'inherit'}">${w.overdueTasks}</td>
                 <td>${w.completedTasks}</td>
               </tr>`;
-            }).join('') : `<tr><td colspan="8" class="empty-state"><div class="empty-icon">👷</div><div class="empty-title">No team members yet</div><div class="empty-text">Add employees to assign them to projects and tasks.</div></td></tr>`}
+            }).join('') : `<tr><td colspan="8" class="empty-state"><div class="empty-icon">${icon('team',30)}</div><div class="empty-title">No team members yet</div><div class="empty-text">Add employees to assign them to projects and tasks.</div></td></tr>`}
           </tbody></table>
         </div></div>
       `;
@@ -2579,10 +2607,10 @@
         </div>
 
         <div class="cards-grid">
-          ${dashKpi('📁','#2563eb', projects.length, 'Total Projects', ()=>{})}
-          ${dashKpi('✅','#059669', completedProjects.length, 'Completed Projects', ()=>{})}
-          ${dashKpi('⚠️','#dc2626', delayedProjects.length, 'Delayed Projects', ()=>{})}
-          ${dashKpi('📈','#0d9488', (projects.length? (projects.reduce((s,p)=>s+projectProfitMargin(p),0)/projects.length).toFixed(1):'0')+'%', 'Avg. Profit Margin', ()=>{})}
+          ${dashKpi('folder','#2563eb', projects.length, 'Total Projects', ()=>{})}
+          ${dashKpi('checkCircle','#059669', completedProjects.length, 'Completed Projects', ()=>{})}
+          ${dashKpi('alertTriangle','#dc2626', delayedProjects.length, 'Delayed Projects', ()=>{})}
+          ${dashKpi('trending','#0d9488', (projects.length? (projects.reduce((s,p)=>s+projectProfitMargin(p),0)/projects.length).toFixed(1):'0')+'%', 'Avg. Profit Margin', ()=>{})}
         </div>
 
         <div class="grid-2">
