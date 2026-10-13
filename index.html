@@ -651,6 +651,16 @@
     </div>
   </div>
 
+  <!-- ============== ACCOUNT PENDING (authenticated, not yet linked to a team) ============== -->
+  <div id="pendingScreen" class="auth-wrap-simple hidden">
+    <div class="auth-card">
+      <div class="auth-logo"><div class="mark"><img src="assets/fieldova-mark.png" alt="Fieldova Systems"></div><div class="word">Fieldova Systems</div></div>
+      <div class="auth-sub">Account pending</div>
+      <p style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;margin-bottom:18px;">Your account (<strong id="pendingEmail"></strong>) isn't linked to this company's team yet. Ask your administrator to add you under <strong>Team → Invite Employee</strong> with this exact email address, then sign out and back in.</p>
+      <button class="btn btn-secondary btn-block" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
   <!-- ============== APP SHELL ============== -->
   <div id="appShell" class="hidden">
     <header class="header">
@@ -765,6 +775,9 @@
     let schemaMissing = false;
     let currentUserEmail = '';
     let currentTab = 'dashboard';
+    let currentUserRole = null;       // 'management' | 'employee'
+    let currentEmployeeRecord = null; // the employees row for the logged-in user
+    function isManagement() { return currentUserRole === 'management'; }
 
     // Workspace navigation state
     let currentProjectId = null;
@@ -1060,6 +1073,7 @@
       if (isRecovery && session) {
         authScreen.classList.add('hidden');
         appShell.classList.add('hidden');
+        document.getElementById('pendingScreen').classList.add('hidden');
         setPasswordScreen.classList.remove('hidden');
         return;
       }
@@ -1067,6 +1081,8 @@
       if (!session) {
         appShell.classList.add('hidden');
         setPasswordScreen.classList.add('hidden');
+        document.getElementById('pendingScreen').classList.add('hidden');
+        currentUserRole = null; currentEmployeeRecord = null;
         if (pastLanding) {
           document.getElementById('landingScreen').classList.add('hidden');
           authScreen.classList.remove('hidden');
@@ -1080,15 +1096,64 @@
       document.getElementById('landingScreen').classList.add('hidden');
       authScreen.classList.add('hidden');
       setPasswordScreen.classList.add('hidden');
-      appShell.classList.remove('hidden');
       currentUserEmail = session.user.email || '';
       document.getElementById('headerUserEmail').textContent = currentUserEmail;
 
       if (!dataLoadedForSession) {
         dataLoadedForSession = true;
+        const roleResult = await resolveUserRole(session);
+        if (roleResult !== 'ok') {
+          document.getElementById('pendingEmail').textContent = currentUserEmail;
+          document.getElementById('pendingScreen').classList.remove('hidden');
+          appShell.classList.add('hidden');
+          return;
+        }
+        document.getElementById('pendingScreen').classList.add('hidden');
+        appShell.classList.remove('hidden');
+        applyRoleToNav();
         await loadAllData();
         switchTab('dashboard');
+      } else {
+        document.getElementById('pendingScreen').classList.add('hidden');
+        appShell.classList.remove('hidden');
       }
+    }
+
+    // Determine the logged-in user's access role (management | employee) by
+    // linking their auth session to a row in `employees`. See
+    // migration_roles.sql for the matching server-side RLS/bootstrap logic.
+    async function resolveUserRole(session) {
+      const uid = session.user.id;
+      const email = (session.user.email || '').toLowerCase();
+      try {
+        let { data: own } = await supabaseClient.from('employees').select('*').eq('user_id', uid).maybeSingle();
+        if (own) { currentUserRole = own.access_role; currentEmployeeRecord = own; return 'ok'; }
+
+        // Not linked yet — try to self-claim a row Management pre-created with this email.
+        const { data: unclaimed } = await supabaseClient.from('employees').select('*').is('user_id', null).ilike('email', email).maybeSingle();
+        if (unclaimed) {
+          const { data: linked, error: linkErr } = await supabaseClient.from('employees').update({ user_id: uid }).eq('id', unclaimed.id).select().single();
+          if (!linkErr && linked) { currentUserRole = linked.access_role; currentEmployeeRecord = linked; return 'ok'; }
+        }
+
+        // Still nothing — if the directory is completely empty, bootstrap as the first Management user.
+        const { count } = await supabaseClient.from('employees').select('*', { count: 'exact', head: true });
+        if (!count) {
+          const { data: created, error: createErr } = await supabaseClient.from('employees').insert({
+            name: session.user.user_metadata?.full_name || email.split('@')[0], email, access_role: 'management', user_id: uid,
+          }).select().single();
+          if (!createErr && created) { currentUserRole = created.access_role; currentEmployeeRecord = created; return 'ok'; }
+        }
+        return 'pending';
+      } catch (e) {
+        if (isMissingTableError(e)) { currentUserRole = 'management'; return 'ok'; } // pre-migration_roles.sql: fall back to full access
+        console.error('resolveUserRole failed:', e);
+        return 'pending';
+      }
+    }
+    function applyRoleToNav() {
+      const employeeOnly = currentUserRole === 'employee';
+      document.querySelector('.tab[data-tab="reports"]')?.classList.toggle('hidden', employeeOnly);
     }
 
     // ================================================================
@@ -1105,15 +1170,33 @@
         return fallback;
       }
     }
+    async function loadProjectsForRole() {
+      if (isManagement()) return loadTable('projects');
+      try {
+        const { data, error } = await supabaseClient.rpc('get_projects_safe');
+        if (error) throw error;
+        return data || [];
+      } catch (e) {
+        if (!isMissingTableError(e)) console.error('Load get_projects_safe failed:', e);
+        return [];
+      }
+    }
     async function loadAllData() {
       schemaMissing = false;
+      const managementOnlyTables = isManagement()
+        ? [loadTable('billing_plan_templates')]
+        : [Promise.resolve([])];
       [departments, employees, statuses, customers, projects, phases, tasks, notes, documents, billingTemplates] = await Promise.all([
         loadTable('departments'), loadTable('employees'), loadTable('statuses'), loadTable('customers'),
-        loadTable('projects'), loadTable('project_phases'), loadTable('tasks'), loadTable('notes'),
-        loadTable('documents'), loadTable('billing_plan_templates'),
+        loadProjectsForRole(), loadTable('project_phases'), loadTable('tasks'), loadTable('notes'),
+        loadTable('documents'), ...managementOnlyTables,
       ]);
       const actLog = await loadTable('activity_log');
       activityLog = actLog.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      if (!isManagement()) {
+        estimateItems = [];
+        estimatesTableMissing = false;
+      } else {
       try {
         const { data, error } = await supabaseClient.from('project_estimate_items').select('*');
         if (error) throw error;
@@ -1124,7 +1207,8 @@
         estimatesTableMissing = isMissingTableError(e);
         if (!estimatesTableMissing) console.error('Load project_estimate_items failed:', e);
       }
-      const bPlans = await loadTable('project_billing_plans');
+      }
+      const bPlans = isManagement() ? await loadTable('project_billing_plans') : [];
       billingPlans = {};
       bPlans.forEach(bp => { billingPlans[bp.project_id] = bp; });
 
@@ -1154,6 +1238,7 @@
       settings: renderSettingsPage,
     };
     function switchTab(tab) {
+      if (tab === 'reports' && !isManagement()) return;
       currentTab = tab;
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
       document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
@@ -1276,6 +1361,7 @@
           ${dashKpi('checkCircle','#059669', completedTasks.length, 'Completed', () => switchTab('tasks'))}
         </div>
 
+        ${isManagement() ? `
         <div class="section-title">Financial Overview</div>
         <div class="cards-grid">
           ${dashKpi('dollar','#2563eb', formatAbbrevCurrency(totalValue), 'Total Project Value', () => switchTab('reports'))}
@@ -1284,6 +1370,7 @@
           ${dashKpi('trending','#0d9488', formatAbbrevCurrency(estProfit), 'Estimated Profit', () => switchTab('reports'))}
           ${dashKpi(curProfit >= 0 ? 'checkCircle' : 'alertTriangle', curProfit >= 0 ? '#059669' : '#dc2626', formatAbbrevCurrency(curProfit), 'Current Profitability', () => switchTab('reports'))}
         </div>
+        ` : ''}
 
         <div class="two-col">
           <div class="panel">
@@ -1724,7 +1811,7 @@
               <button class="filter-btn ${projectViewMode==='list'?'active':''}" onclick="setProjectViewMode('list')">☰ List</button>
               <button class="filter-btn ${projectViewMode==='board'?'active':''}" onclick="setProjectViewMode('board')">▦ Board</button>
             </div>
-            <button class="btn btn-primary" onclick="openProjectFormModal()">+ New Project</button>
+            ${isManagement() ? `<button class="btn btn-primary" onclick="openProjectFormModal()">+ New Project</button>` : ''}
           </div>
         </div>
         <div class="controls"><div class="controls-row">
@@ -1751,7 +1838,7 @@
             <th onclick="sortProjects('customer')">Customer</th>
             <th>PM</th>
             <th onclick="sortProjects('status')">Status</th>
-            <th onclick="sortProjects('estimated_value')">Value</th>
+            ${isManagement() ? `<th onclick="sortProjects('estimated_value')">Value</th>` : ''}
             <th>Progress</th>
             <th onclick="sortProjects('target_completion_date')">Target</th>
           </tr></thead><tbody id="projectsTbody"></tbody></table>
@@ -1792,7 +1879,7 @@
                 ${cust ? `<div class="kanban-card-sub">${escapeHtml(cust.name)}</div>` : ''}
                 <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" style="width:${pct}%;background:${pctColor(pct)}"></div></div>
                 <div class="kanban-card-foot">
-                  <span class="currency" style="font-size:11px;">${formatAbbrevCurrency(p.estimated_value)}</span>
+                  ${isManagement() ? `<span class="currency" style="font-size:11px;">${formatAbbrevCurrency(p.estimated_value)}</span>` : '<span></span>'}
                   ${pm ? `<span class="avatar" style="width:20px;height:20px;font-size:9px;background:${pm.color}">${initials(pm.name)}</span>` : ''}
                 </div>
               </div>`;
@@ -1852,7 +1939,7 @@
         return ((av||0) - (bv||0)) * projectSortDir;
       });
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state"><div class="empty-icon">${icon('folder',30)}</div><div class="empty-title">No matching projects</div><div class="empty-text">Create a project to start tracking work.</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${isManagement()?8:7}" class="empty-state"><div class="empty-icon">${icon('folder',30)}</div><div class="empty-title">No matching projects</div><div class="empty-text">Create a project to start tracking work.</div></td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map(p => {
@@ -1865,7 +1952,7 @@
           <td>${cust ? escapeHtml(cust.name) : '<span class="muted">—</span>'}</td>
           <td>${pm ? pmChipHtml(pm) : '<span class="muted">Unassigned</span>'}</td>
           <td>${statusBadgeHtml('project', p.status)}</td>
-          <td class="currency">${formatCurrency(p.estimated_value)}</td>
+          ${isManagement() ? `<td class="currency">${formatCurrency(p.estimated_value)}</td>` : ''}
           <td style="min-width:110px;"><div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${pctColor(pct)}"></div></div><div style="font-size:10px;color:var(--ink-muted);margin-top:3px;">${pct.toFixed(0)}%</div></td>
           <td>${formatDate(p.target_completion_date)}</td>
         </tr>`;
@@ -1885,6 +1972,7 @@
       const p = projectById(currentProjectId);
       const el = document.getElementById('page-projects');
       if (!p) { currentProjectId = null; renderProjectsPage(); return; }
+      if (!isManagement() && (projectWorkspaceTab === 'estimate' || projectWorkspaceTab === 'financials')) projectWorkspaceTab = 'overview';
       const cust = customerById(p.customer_id);
       const pm = employeeById(p.project_manager_id);
       const pct = Math.max(0, Math.min(100, Number(p.progress_pct)||0));
@@ -1910,38 +1998,47 @@
                 </span>
               </div>
             </div>
-            <div class="chip-list">
+            ${isManagement() ? `<div class="chip-list">
               <button class="btn btn-secondary btn-sm" onclick="openProjectFormModal('${p.id}')">✎ Edit</button>
               <button class="btn btn-danger btn-sm" onclick="deleteProject('${p.id}')">Delete</button>
-            </div>
+            </div>` : ''}
           </div>
           <div class="progress-track" style="margin-top:14px;"><div class="progress-fill" style="width:${pct}%;background:${pctColor(pct)}"></div></div>
           <div class="workspace-stats">
             <div class="wstat"><div class="label">Progress</div><div class="val">${pct.toFixed(0)}%</div></div>
+            ${isManagement() ? `
             <div class="wstat"><div class="label">Est. Value</div><div class="val">${formatAbbrevCurrency(p.estimated_value)}</div></div>
             <div class="wstat"><div class="label">Actual Cost</div><div class="val">${formatAbbrevCurrency(projectActualCost(p))}</div></div>
             <div class="wstat"><div class="label">Profit</div><div class="val" style="color:${projectActualProfit(p)>=0?'var(--upcoming)':'var(--overdue)'}">${formatAbbrevCurrency(projectActualProfit(p))}</div></div>
+            ` : ''}
             <div class="wstat"><div class="label">Open Tasks</div><div class="val">${openCount}</div></div>
             <div class="wstat"><div class="label">Overdue</div><div class="val" style="color:${overdueCount?'var(--overdue)':'inherit'}">${overdueCount}</div></div>
           </div>
         </div>
         <div class="subtabs">
-          ${['overview','estimate','tasks','timeline','team','financials','documents','notes','activity'].map(t => `<button class="subtab ${projectWorkspaceTab===t?'active':''}" onclick="projectWorkspaceTab='${t}';renderProjectWorkspace();">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
+          ${['overview', ...(isManagement()?['estimate']:[]), 'tasks','timeline','team', ...(isManagement()?['financials']:[]), 'documents','notes','activity'].map(t => `<button class="subtab ${projectWorkspaceTab===t?'active':''}" onclick="projectWorkspaceTab='${t}';renderProjectWorkspace();">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
         </div>
         <div id="projectSubpageHost"></div>
       `;
       renderProjectSubpage(p);
     }
-    function changeProjectStatus(id, status) {
+    async function changeProjectStatus(id, status) {
       const p = projectById(id);
       const old = p.status;
       p.status = status;
-      supabaseClient.from('projects').update({ status, updated_at: new Date().toISOString() }).eq('id', id).then(({ error }) => {
-        if (error) { p.status = old; showToast(explainSupabaseError(error, 'Error updating status'), 'error'); rerenderCurrentWorkspace(); return; }
-        logActivity('project', id, 'project_status_changed', `${p.project_name}: status changed from "${old}" to "${status}"`);
-        closeAllDropdowns();
-        rerenderCurrentWorkspace();
-      });
+      // Routed through update_project_status() so Employees (who can't write
+      // the base projects table directly once migration_roles.sql is applied)
+      // can still move jobs through the board/status dropdown without
+      // touching financial columns. Falls back to a direct update for
+      // projects running pre-migration_roles.sql, where the RPC won't exist.
+      let { error } = await supabaseClient.rpc('update_project_status', { p_project_id: id, p_status: status });
+      if (error && /function .* does not exist|could not find the function/i.test(error.message || '')) {
+        ({ error } = await supabaseClient.from('projects').update({ status, updated_at: new Date().toISOString() }).eq('id', id));
+      }
+      if (error) { p.status = old; showToast(explainSupabaseError(error, 'Error updating status'), 'error'); rerenderCurrentWorkspace(); return; }
+      logActivity('project', id, 'project_status_changed', `${p.project_name}: status changed from "${old}" to "${status}"`);
+      closeAllDropdowns();
+      rerenderCurrentWorkspace();
     }
     function renderProjectSubpage(p) {
       const host = document.getElementById('projectSubpageHost');
@@ -1986,8 +2083,10 @@
       if (overdue.length) items.push(`<div class="activity-item"><div class="activity-icon" style="background:var(--overdue-bg);color:var(--overdue);">${icon('alertCircle',14)}</div><div class="activity-text">${overdue.length} task(s) overdue</div></div>`);
       if (inReview.length) items.push(`<div class="activity-item"><div class="activity-icon" style="background:var(--review-bg);color:var(--review);">${icon('eye',14)}</div><div class="activity-text">${inReview.length} task(s) awaiting review</div></div>`);
       if (!p.target_completion_date) items.push(`<div class="activity-item"><div class="activity-icon">${icon('calendar',14)}</div><div class="activity-text">No target completion date set</div></div>`);
-      if (!billingPlans[p.id] || !(billingPlans[p.id].plan?.rows||[]).length) items.push(`<div class="activity-item"><div class="activity-icon">${icon('dollar',14)}</div><div class="activity-text">No billing milestones set yet</div></div>`);
-      if (!projectEstimateItems(p.id).length) items.push(`<div class="activity-item"><div class="activity-icon">${icon('receipt',14)}</div><div class="activity-text">No estimate built yet</div></div>`);
+      if (isManagement()) {
+        if (!billingPlans[p.id] || !(billingPlans[p.id].plan?.rows||[]).length) items.push(`<div class="activity-item"><div class="activity-icon">${icon('dollar',14)}</div><div class="activity-text">No billing milestones set yet</div></div>`);
+        if (!projectEstimateItems(p.id).length) items.push(`<div class="activity-item"><div class="activity-icon">${icon('receipt',14)}</div><div class="activity-text">No estimate built yet</div></div>`);
+      }
       return items.length ? items.join('') : '<div class="empty-text">Nothing outstanding — this project is in good shape.</div>';
     }
 
@@ -2861,7 +2960,7 @@
       const el = document.getElementById('page-team');
       el.innerHTML = `
         <div class="page-title-row"><h2>Team</h2>
-          <button class="btn btn-primary" onclick="openEmployeeFormModal()">+ New Employee</button>
+          ${isManagement() ? `<button class="btn btn-primary" onclick="openEmployeeFormModal()">+ Invite Employee</button>` : ''}
         </div>
         <div class="table-container"><div class="table-scroll">
           <table><thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Email</th><th>Projects</th><th>Open Tasks</th><th>Overdue</th><th>Completed</th></tr></thead>
@@ -2888,9 +2987,11 @@
       const e = id ? employeeById(id) : null;
       const host = document.getElementById('modalHost');
       const colors = ['#2563eb','#0d9488','#7c3aed','#d97706','#dc2626','#059669','#0891b2','#db2777'];
+      const accessRole = e ? (e.access_role || 'employee') : 'employee';
       host.innerHTML += `<div class="modal active" id="employeeFormModal"><div class="modal-content">
-        <div class="modal-header"><h3>${e?'Edit Employee':'New Employee'}</h3><button class="modal-close" onclick="closeModal('employeeFormModal')">✕</button></div>
+        <div class="modal-header"><h3>${e?'Edit Employee':'Invite Employee'}</h3><button class="modal-close" onclick="closeModal('employeeFormModal')">✕</button></div>
         <div class="modal-body">
+          ${e?'':`<div class="muted" style="font-size:11.5px;margin-bottom:14px;">Add their details below, then have them sign up at <strong>${escapeHtml(window.location.origin + window.location.pathname)}</strong> using the same email address — their account will link automatically.</div>`}
           <div class="field"><label>Name</label><input type="text" id="efName" value="${e?escAttr(e.name):''}"></div>
           <div class="field-row">
             <div class="field"><label>Role</label><input type="text" id="efRole" value="${e?escAttr(e.role||''):''}" placeholder="e.g. Project Manager, Foreman"></div>
@@ -2900,9 +3001,13 @@
             <div class="field"><label>Email</label><input type="email" id="efEmail" value="${e?escAttr(e.email||''):''}"></div>
             <div class="field"><label>Phone</label><input type="text" id="efPhone" value="${e?escAttr(e.phone||''):''}"></div>
           </div>
+          <div class="field"><label>Access Level</label><select id="efAccessRole">
+            <option value="employee" ${accessRole==='employee'?'selected':''}>Employee — no financial visibility</option>
+            <option value="management" ${accessRole==='management'?'selected':''}>Management — full access</option>
+          </select></div>
           <div class="field"><label>Color</label><div class="chip-list">${colors.map(c=>`<span onclick="document.getElementById('efColor').value='${c}';document.querySelectorAll('.color-swatch').forEach(s=>s.style.outline='none');event.target.style.outline='2px solid '+'${c}';" class="color-swatch" style="width:22px;height:22px;border-radius:50%;background:${c};display:inline-block;cursor:pointer;${e&&e.color===c?'outline:2px solid '+c+';outline-offset:2px;':''}"></span>`).join('')}</div><input type="hidden" id="efColor" value="${e?e.color||'#2563eb':'#2563eb'}"></div>
         </div>
-        <div class="modal-footer">${e?`<button class="btn btn-danger" style="margin-right:auto;" onclick="deleteEmployee('${e.id}')">Delete</button>`:''}<button class="btn btn-secondary" onclick="closeModal('employeeFormModal')">Cancel</button><button class="btn btn-primary" onclick="saveEmployee('${e?e.id:''}')">${e?'Save Changes':'Add Employee'}</button></div>
+        <div class="modal-footer">${e?`<button class="btn btn-danger" style="margin-right:auto;" onclick="deleteEmployee('${e.id}')">Delete</button>`:''}<button class="btn btn-secondary" onclick="closeModal('employeeFormModal')">Cancel</button><button class="btn btn-primary" onclick="saveEmployee('${e?e.id:''}')">${e?'Save Changes':'Send Invite'}</button></div>
       </div></div>`;
     }
     async function saveEmployee(id) {
@@ -2913,8 +3018,10 @@
         email: document.getElementById('efEmail').value.trim(),
         phone: document.getElementById('efPhone').value.trim(),
         color: document.getElementById('efColor').value || '#2563eb',
+        access_role: document.getElementById('efAccessRole').value || 'employee',
       };
       if (!payload.name) { showToast('Name is required', 'error'); return; }
+      if (!id && !payload.email) { showToast('Email is required to invite someone', 'error'); return; }
       try {
         if (id) {
           const { error } = await supabaseClient.from('employees').update(payload).eq('id', id);
@@ -2924,10 +3031,10 @@
           const { data, error } = await supabaseClient.from('employees').insert(payload).select().single();
           if (error) throw error;
           employees.push(data);
-          logActivity('employee', data.id, 'employee_added', `${payload.name} added to the team`);
+          logActivity('employee', data.id, 'employee_added', `${payload.name} invited to the team`);
         }
         closeModal('employeeFormModal');
-        showToast('Employee saved');
+        showToast(id ? 'Employee saved' : `Invite ready — have ${payload.name} sign up with ${payload.email}`);
         renderTeamPage();
       } catch (e) { showToast(explainSupabaseError(e, 'Error saving employee'), 'error'); }
     }
@@ -2962,9 +3069,9 @@
           ${w.tasks.length ? w.tasks.map(t => taskRowHtml(t)).join('') : '<div class="empty-text">No tasks assigned.</div>'}
           <div class="divider"></div>
           <div class="section-title" style="font-size:12px;">Projects Managed</div>
-          ${w.projects.length ? w.projects.map(p => `<div class="doc-item" style="cursor:pointer;" onclick="closeModal('employeeDetailModal');openProjectWorkspace('${p.id}')"><div class="doc-name">📁 ${escapeHtml(p.project_name)}</div>${statusBadgeHtml('project', p.status)}</div>`).join('') : '<div class="empty-text">Not managing any projects.</div>'}
+          ${w.projects.length ? w.projects.map(p => `<div class="doc-item" style="cursor:pointer;" onclick="closeModal('employeeDetailModal');openProjectWorkspace('${p.id}')"><div class="doc-name">${icon('folder',14)} ${escapeHtml(p.project_name)}</div>${statusBadgeHtml('project', p.status)}</div>`).join('') : '<div class="empty-text">Not managing any projects.</div>'}
         </div>
-        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('employeeDetailModal')">Close</button><button class="btn btn-primary" onclick="closeModal('employeeDetailModal');openEmployeeFormModal('${id}')">✎ Edit</button></div>
+        <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('employeeDetailModal')">Close</button>${isManagement() ? `<button class="btn btn-primary" onclick="closeModal('employeeDetailModal');openEmployeeFormModal('${id}')">✎ Edit</button>` : ''}</div>
       </div></div>`;
     }
 
@@ -3080,18 +3187,20 @@
     const STATUS_COLOR_SWATCHES = ['#6b7280','#2563eb','#0d9488','#8b5cf6','#d97706','#059669','#dc2626','#0891b2','#7c3aed'];
     function renderSettingsPage() {
       const el = document.getElementById('page-settings');
+      if (!isManagement() && settingsTab !== 'account') settingsTab = 'account';
+      const tabs = isManagement() ? ['statuses','departments','billing','data','account'] : ['account'];
       el.innerHTML = `
         <div class="page-title-row"><h2>Settings</h2></div>
         <div class="subtabs">
-          ${['statuses','departments','billing','data','account'].map(t => `<button class="subtab ${settingsTab===t?'active':''}" onclick="settingsTab='${t}';renderSettingsPage();">${({statuses:'Project Statuses',departments:'Departments',billing:'Billing Templates',data:'Data Management',account:'Account'})[t]}</button>`).join('')}
+          ${tabs.map(t => `<button class="subtab ${settingsTab===t?'active':''}" onclick="settingsTab='${t}';renderSettingsPage();">${({statuses:'Project Statuses',departments:'Departments',billing:'Billing Templates',data:'Data Management',account:'Account'})[t]}</button>`).join('')}
         </div>
         <div id="settingsSubpageHost"></div>
       `;
       const host = document.getElementById('settingsSubpageHost');
-      if (settingsTab === 'statuses') host.innerHTML = renderStatusSettings();
-      else if (settingsTab === 'departments') host.innerHTML = renderDepartmentSettings();
-      else if (settingsTab === 'billing') host.innerHTML = renderBillingTemplateSettings();
-      else if (settingsTab === 'data') host.innerHTML = renderDataSettings();
+      if (settingsTab === 'statuses' && isManagement()) host.innerHTML = renderStatusSettings();
+      else if (settingsTab === 'departments' && isManagement()) host.innerHTML = renderDepartmentSettings();
+      else if (settingsTab === 'billing' && isManagement()) host.innerHTML = renderBillingTemplateSettings();
+      else if (settingsTab === 'data' && isManagement()) host.innerHTML = renderDataSettings();
       else host.innerHTML = renderAccountSettings();
     }
 
