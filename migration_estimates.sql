@@ -20,6 +20,22 @@ create table if not exists public.project_estimate_items (
   created_at timestamptz not null default now()
 );
 
+-- item_type distinguishes the original quoted estimate from change orders
+-- (scope/price changes added after the project starts). Added via ALTER so
+-- this migration stays safe to re-run even if the table already exists.
+alter table public.project_estimate_items
+  add column if not exists item_type text not null default 'estimate';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'project_estimate_items_item_type_check'
+  ) then
+    alter table public.project_estimate_items
+      add constraint project_estimate_items_item_type_check check (item_type in ('estimate', 'change_order'));
+  end if;
+end $$;
+
 create index if not exists project_estimate_items_project_idx on public.project_estimate_items(project_id);
 
 alter table public.project_estimate_items enable row level security;
